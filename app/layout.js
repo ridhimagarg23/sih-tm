@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SiteNavbar } from "@/components/ui/site-navbar"
+import { SiteFooter } from "@/components/ui/site-footer"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,6 +26,7 @@ export default function RootLayout({ children }) {
       >
       <SiteNavbar />
         {children}
+      {/* <SiteFooter /> */}
       </body>
     </html>
   );

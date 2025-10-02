@@ -22,17 +22,23 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
-
+import { useDashboard } from '../../contexts/DashboardContext'
+import { LiveIndicator } from '@/components/ui/LiveIndicator'
+import { AnimatedValue } from '@/components/ui/AnimatedValue'
 interface RFIDSensor {
   id: string
   name: string
   intersection: string
-  range: string
-  direction: string
+  range?: string
+  direction?: string
   status: "online" | "offline"
-  ambulanceCount: number
-  lastEmergency: string
-  detections: Detection[]
+  ambulanceCount?: number
+  lastEmergency?: string
+  detections?: Detection[]
+  signalStrength?: number
+  batteryLevel?: number
+  emergencyVehiclesDetected?: number
+  responseTime?: string
 }
 
 interface Detection {
@@ -43,134 +49,8 @@ interface Detection {
   timestamp: Date
 }
 
-const initialSensors: RFIDSensor[] = [
-  {
-    id: "1",
-    name: "SENSOR 01",
-    intersection: "Connaught Place Central",
-    range: "200m",
-    direction: "North",
-    status: "online",
-    ambulanceCount: 2,
-    lastEmergency: "2 min ago",
-    detections: [
-      {
-        id: "1",
-        ambulanceId: "AMB-DL-2847",
-        location: "AIIMS Intersection",
-        priorityGiven: "2 min ago",
-        timestamp: new Date(Date.now() - 2 * 60 * 1000),
-      },
-      {
-        id: "2",
-        ambulanceId: "AMB-DL-1923",
-        location: "Connaught Place Central",
-        priorityGiven: "15 min ago",
-        timestamp: new Date(Date.now() - 15 * 60 * 1000),
-      },
-    ],
-  },
-  {
-    id: "2",
-    name: "SENSOR 02",
-    intersection: "AIIMS Emergency Junction",
-    range: "200m",
-    direction: "East",
-    status: "online",
-    ambulanceCount: 5,
-    lastEmergency: "40 mins ago",
-    detections: [
-      {
-        id: "3",
-        ambulanceId: "AMB-DL-5621",
-        location: "AIIMS Emergency Junction",
-        priorityGiven: "40 mins ago",
-        timestamp: new Date(Date.now() - 40 * 60 * 1000),
-      },
-      {
-        id: "4",
-        ambulanceId: "AMB-DL-3344",
-        location: "AIIMS Emergency Junction",
-        priorityGiven: "1 hour ago",
-        timestamp: new Date(Date.now() - 60 * 60 * 1000),
-      },
-      {
-        id: "5",
-        ambulanceId: "AMB-DL-7788",
-        location: "AIIMS Emergency Junction",
-        priorityGiven: "2 hours ago",
-        timestamp: new Date(Date.now() - 120 * 60 * 1000),
-      },
-    ],
-  },
-  {
-    id: "3",
-    name: "SENSOR 03",
-    intersection: "Rajouri Garden Main",
-    range: "200m",
-    direction: "South",
-    status: "online",
-    ambulanceCount: 0,
-    lastEmergency: "1 hour ago",
-    detections: [
-      {
-        id: "6",
-        ambulanceId: "AMB-DL-9012",
-        location: "Rajouri Garden Main",
-        priorityGiven: "1 hour ago",
-        timestamp: new Date(Date.now() - 60 * 60 * 1000),
-      },
-    ],
-  },
-  {
-    id: "4",
-    name: "SENSOR 04",
-    intersection: "Chandni Chowk Square",
-    range: "200m",
-    direction: "West",
-    status: "online",
-    ambulanceCount: 1,
-    lastEmergency: "15 mins ago",
-    detections: [
-      {
-        id: "7",
-        ambulanceId: "AMB-DL-4455",
-        location: "Chandni Chowk Square",
-        priorityGiven: "15 mins ago",
-        timestamp: new Date(Date.now() - 15 * 60 * 1000),
-      },
-    ],
-  },
-  {
-    id: "5",
-    name: "SENSOR 05",
-    intersection: "ITO Intersection",
-    range: "200m",
-    direction: "North-East",
-    status: "online",
-    ambulanceCount: 3,
-    lastEmergency: "5 mins ago",
-    detections: [
-      {
-        id: "8",
-        ambulanceId: "AMB-DL-6677",
-        location: "ITO Intersection",
-        priorityGiven: "5 mins ago",
-        timestamp: new Date(Date.now() - 5 * 60 * 1000),
-      },
-      {
-        id: "9",
-        ambulanceId: "AMB-DL-8899",
-        location: "ITO Intersection",
-        priorityGiven: "25 mins ago",
-        timestamp: new Date(Date.now() - 25 * 60 * 1000),
-      },
-    ],
-  },
-]
-
 export default function RFIDSensorsPage() {
-  const [sensors, setSensors] = useState<RFIDSensor[]>(initialSensors)
+  const { data } = useDashboard()
   const [searchQuery, setSearchQuery] = useState("")
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
@@ -184,6 +64,31 @@ export default function RFIDSensorsPage() {
     direction: "",
   })
 
+  // Convert context data to match UI structure
+  const sensors: RFIDSensor[] = data.sensors.map(sensor => ({
+    id: sensor.id,
+    name: sensor.name,
+    intersection: sensor.intersection,
+    range: "200m", // Default range
+    direction: "North", // Default direction
+    status: sensor.status,
+    ambulanceCount: sensor.emergencyVehiclesDetected || 0,
+    lastEmergency: sensor.lastEmergency || "Never",
+    detections: [
+      // Mock detection data based on emergency count
+      ...(sensor.emergencyVehiclesDetected > 0 ? [{
+        id: `${sensor.id}-1`,
+        ambulanceId: `AMB-DL-${Math.floor(Math.random() * 9999)}`,
+        location: sensor.intersection,
+        priorityGiven: sensor.lastEmergency || "Recently",
+        timestamp: new Date(Date.now() - Math.random() * 60 * 60 * 1000)
+      }] : [])
+    ],
+    signalStrength: sensor.signalStrength,
+    emergencyVehiclesDetected: sensor.emergencyVehiclesDetected,
+    responseTime: sensor.responseTime
+  }))
+
   const filteredSensors = sensors.filter(
     (sensor) =>
       sensor.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -191,37 +96,16 @@ export default function RFIDSensorsPage() {
   )
 
   const handleAddSensor = () => {
-    const newSensor: RFIDSensor = {
-      id: String(sensors.length + 1),
-      name: formData.name || `SENSOR ${String(sensors.length + 1).padStart(2, "0")}`,
-      intersection: formData.intersection,
-      range: formData.range,
-      direction: formData.direction,
-      status: "online",
-      ambulanceCount: 0,
-      lastEmergency: "Never",
-      detections: [],
-    }
-    setSensors([...sensors, newSensor])
+    // This would typically call an API to add sensor
+    console.log("Adding sensor:", formData)
     setIsAddDialogOpen(false)
     setFormData({ name: "", intersection: "", range: "200m", direction: "" })
   }
 
   const handleEditSensor = () => {
+    // This would typically call an API to update sensor
     if (!selectedSensor) return
-    setSensors(
-      sensors.map((sensor) =>
-        sensor.id === selectedSensor.id
-          ? {
-              ...sensor,
-              name: formData.name,
-              intersection: formData.intersection,
-              range: formData.range,
-              direction: formData.direction,
-            }
-          : sensor,
-      ),
-    )
+    console.log("Updating sensor:", selectedSensor.id, formData)
     setIsEditDialogOpen(false)
     setSelectedSensor(null)
     setFormData({ name: "", intersection: "", range: "200m", direction: "" })
@@ -232,8 +116,8 @@ export default function RFIDSensorsPage() {
     setFormData({
       name: sensor.name,
       intersection: sensor.intersection,
-      range: sensor.range,
-      direction: sensor.direction,
+      range: sensor.range || "200m",
+      direction: sensor.direction || "North",
     })
     setIsEditDialogOpen(true)
   }
@@ -246,53 +130,6 @@ export default function RFIDSensorsPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="flex">
-        <aside className="w-64 bg-white border-r border-gray-200 min-h-screen fixed">
-          <div className="p-4">
-            <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">Control Center</h2>
-            <nav className="space-y-2">
-              <Link
-                href="/dashboard"
-                className="flex items-center gap-3 px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg"
-              >
-                <BarChart3 className="w-5 h-5" />
-                Dashboard
-              </Link>
-              <Link
-                href="/dashboard/intersections"
-                aria-label="Go to intersections"
-                className="flex items-center gap-3 px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg"
-              >
-                <MapPin className="w-5 h-5" />
-                Intersections
-              </Link>
-              <Link
-                href="/dashboard/ai-cameras"
-                className="flex items-center gap-3 px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg"
-              >
-                <Camera className="w-5 h-5" />
-                AI Cameras
-              </Link>
-              <a href="#" className="flex items-center gap-3 px-3 py-2 text-blue-600 bg-blue-50 rounded-lg font-medium">
-                <Radio className="w-5 h-5" />
-                RFID Sensors
-              </a>
-              <a href="#" className="flex items-center gap-3 px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
-                <AlertTriangle className="w-5 h-5" />
-                Emergency Alerts
-                <Badge className="ml-auto bg-red-500 text-white text-xs">0</Badge>
-              </a>
-              <a href="#" className="flex items-center gap-3 px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
-                <Activity className="w-5 h-5" />
-                Analytics
-              </a>
-              <a href="#" className="flex items-center gap-3 px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
-                <Settings className="w-5 h-5" />
-                Settings
-              </a>
-            </nav>
-          </div>
-        </aside>
-
         <main className="flex-1 ml-64 p-8">
           <div className="mb-6">
             <div className="flex items-center justify-between mb-4">
@@ -349,34 +186,40 @@ export default function RFIDSensorsPage() {
                 <div className="space-y-2 mb-3.5">
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-gray-700 font-medium">Range</span>
-                    <span className="text-sm font-semibold text-gray-900">{sensor.range}</span>
+                    <span className="text-sm font-semibold text-gray-900">{sensor.range || "200m"}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-gray-700 font-medium">Direction</span>
                     <div className="flex items-center gap-1">
                       <Navigation className="w-3 h-3 text-gray-500" />
-                      <span className="text-sm font-semibold text-gray-900">{sensor.direction}</span>
+                      <span className="text-sm font-semibold text-gray-900">{sensor.direction || "North"}</span>
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-gray-700 font-medium">Status</span>
-                    <span className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 text-sm font-semibold px-2.5 py-1 rounded-md border border-emerald-100">
+                    <span className={`inline-flex items-center gap-1.5 text-sm font-semibold px-2.5 py-1 rounded-md border ${
+                      sensor.status === "online" 
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-100"
+                        : "bg-red-50 text-red-700 border-red-100"
+                    }`}>
                       <Radio className="w-3 h-3" />
-                      Online
+                      {sensor.status === "online" ? "Online" : "Offline"}
                     </span>
                   </div>
+                  
+                  {/* Show additional data from context */}
                 </div>
 
                 <div className="flex items-center justify-center gap-2 mb-2 pb-3 border-b border-gray-100">
                   <div className="flex items-center gap-1.5 bg-red-100 text-red-700 text-sm font-semibold px-3 py-1.5 rounded-lg">
                     <Ambulance className="w-4 h-4" />
-                    <span>{sensor.ambulanceCount}</span>
+                    <span>{data.liveStats.vehicleCounts.ambulance || 0}</span>
                   </div>
                 </div>
 
                 <div className="mb-3 text-center">
                   <p className="text-xs text-gray-500">
-                    Last Emergency: <span className="font-semibold text-gray-700">{sensor.lastEmergency}</span>
+                    Last Emergency: <span className="font-semibold text-gray-700">{sensor.lastEmergency || "Never"}</span>
                   </p>
                 </div>
 
@@ -578,7 +421,7 @@ export default function RFIDSensorsPage() {
           </DialogHeader>
           <div className="py-4">
             <h3 className="text-sm font-semibold text-gray-700 mb-4">Recent Detections</h3>
-            {selectedSensor && selectedSensor.detections.length > 0 ? (
+            {selectedSensor && selectedSensor.detections && selectedSensor.detections.length > 0 ? (
               <div className="space-y-3">
                 {selectedSensor.detections.map((detection) => (
                   <div

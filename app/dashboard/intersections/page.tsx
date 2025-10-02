@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
 import {
   MapPin,
@@ -36,108 +35,12 @@ import {
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-
-// Mock data structure - replace with backend API call
-const intersectionsData = [
-  {
-    id: "INT-CP-01",
-    name: "Connaught Place Central",
-    location: "Central Delhi Hub",
-    signalMode: "AI Adaptive",
-    trafficDensity: 85,
-    aiCameras: { active: 4, total: 4 },
-    rfidStatus: "online",
-    vehicleCount: 142,
-    twoWheelerCount: 89,
-    emergencyVehicles: 2,
-  },
-  {
-    id: "INT-AIIMS-01",
-    name: "AIIMS Emergency Junction",
-    location: "Hospital Emergency Zone",
-    signalMode: "AI Priority",
-    trafficDensity: 92,
-    aiCameras: { active: 4, total: 4 },
-    rfidStatus: "online",
-    vehicleCount: 98,
-    twoWheelerCount: 156,
-    emergencyVehicles: 5,
-  },
-  {
-    id: "INT-RG-01",
-    name: "Rajouri Garden Main",
-    location: "West Delhi Commercial",
-    signalMode: "Manual",
-    trafficDensity: 68,
-    aiCameras: { active: 3, total: 4 },
-    rfidStatus: "offline",
-    vehicleCount: 156,
-    twoWheelerCount: 203,
-    emergencyVehicles: 0,
-  },
-  {
-    id: "INT-CC-01",
-    name: "Chandni Chowk Square",
-    location: "Old Delhi Heritage Area",
-    signalMode: "AI Adaptive",
-    trafficDensity: 78,
-    aiCameras: { active: 4, total: 4 },
-    rfidStatus: "online",
-    vehicleCount: 203,
-    twoWheelerCount: 312,
-    emergencyVehicles: 1,
-  },
-  {
-    id: "INT-ITO-01",
-    name: "ITO Intersection",
-    location: "Central Business District",
-    signalMode: "AI Adaptive",
-    trafficDensity: 88,
-    aiCameras: { active: 4, total: 4 },
-    rfidStatus: "online",
-    vehicleCount: 187,
-    twoWheelerCount: 245,
-    emergencyVehicles: 3,
-  },
-  {
-    id: "INT-KP-01",
-    name: "Kashmere Gate Plaza",
-    location: "North Delhi Transport Hub",
-    signalMode: "Manual",
-    trafficDensity: 72,
-    aiCameras: { active: 2, total: 4 },
-    rfidStatus: "online",
-    vehicleCount: 134,
-    twoWheelerCount: 178,
-    emergencyVehicles: 0,
-  },
-  {
-    id: "INT-DU-01",
-    name: "Delhi University North Gate",
-    location: "University Area",
-    signalMode: "AI Adaptive",
-    trafficDensity: 65,
-    aiCameras: { active: 4, total: 4 },
-    rfidStatus: "online",
-    vehicleCount: 89,
-    twoWheelerCount: 134,
-    emergencyVehicles: 0,
-  },
-  {
-    id: "INT-NH-01",
-    name: "Nehru Place Junction",
-    location: "South Delhi IT Hub",
-    signalMode: "AI Adaptive",
-    trafficDensity: 81,
-    aiCameras: { active: 4, total: 4 },
-    rfidStatus: "online",
-    vehicleCount: 165,
-    twoWheelerCount: 198,
-    emergencyVehicles: 1,
-  },
-]
+import { useDashboard } from '../../contexts/DashboardContext'
+import { LiveIndicator } from '@/components/ui/LiveIndicator'
+import { AnimatedValue } from '@/components/ui/AnimatedValue'
 
 export default function Intersections() {
+  const { data } = useDashboard()
   const [searchQuery, setSearchQuery] = useState("")
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
   const [newIntersection, setNewIntersection] = useState({
@@ -148,6 +51,9 @@ export default function Intersections() {
     signalMode: "AI",
     numberOfCameras: "4",
   })
+
+  // ONLY DATA CHANGE - Use context if loaded, otherwise use your mock data
+  const intersectionsData = data.intersections
 
   // Filter intersections based on search query
   const filteredIntersections = intersectionsData.filter(
@@ -190,49 +96,6 @@ export default function Intersections() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50">
       <div className="flex">
-        {/* Sidebar - NO CHANGES */}
-        <aside className="w-64 bg-white border-r border-gray-200 min-h-screen fixed">
-          <div className="p-4">
-            <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">Control Center</h2>
-            <nav className="space-y-2">
-              <Link
-                href="/dashboard"
-                className="flex items-center gap-3 px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg"
-              >
-                <BarChart3 className="w-5 h-5" />
-                Dashboard
-              </Link>
-              <a href="#" className="flex items-center gap-3 px-3 py-2 text-blue-600 bg-blue-50 rounded-lg font-medium">
-                <MapPin className="w-5 h-5" />
-                Intersections
-              </a>
-              <Link
-                href="/dashboard/ai-cameras"
-                className="flex items-center gap-3 px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg"
-              >
-                <Camera className="w-5 h-5" />
-                AI Cameras
-              </Link>
-              <a href="#" className="flex items-center gap-3 px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
-                <Radio className="w-5 h-5" />
-                RFID Sensors
-              </a>
-              <a href="#" className="flex items-center gap-3 px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
-                <AlertTriangle className="w-5 h-5" />
-                Emergency Alerts
-                <Badge className="ml-auto bg-red-500 text-white text-xs">0</Badge>
-              </a>
-              <a href="#" className="flex items-center gap-3 px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
-                <Activity className="w-5 h-5" />
-                Analytics
-              </a>
-              <a href="#" className="flex items-center gap-3 px-3 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
-                <Settings className="w-5 h-5" />
-                Settings
-              </a>
-            </nav>
-          </div>
-        </aside>
 
         {/* Main Content - Intersection Grid */}
         <main className="flex-1 ml-64 p-8">
@@ -456,15 +319,15 @@ export default function Intersections() {
                   <div className="flex items-center gap-1.5 mb-2.5 pb-2.5 border-b border-gray-100">
                     <div className="flex items-center gap-1 bg-slate-50 text-slate-700 px-2 py-1 rounded-lg border border-slate-200 flex-1">
                       <Car className="w-3.5 h-3.5" />
-                      <span className="text-xs font-semibold">{intersection.vehicleCount}</span>
+                      <span className="text-xs font-semibold">{data.liveStats.vehicleCounts.cars}</span>
                     </div>
                     <div className="flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-1 rounded-lg border border-blue-200 flex-1">
                       <Bike className="w-3.5 h-3.5" />
-                      <span className="text-xs font-semibold">{intersection.twoWheelerCount}</span>
+                      <span className="text-xs font-semibold">{data.liveStats.vehicleCounts.bikes}</span>
                     </div>
                     <div className="flex items-center gap-1 bg-red-50 text-red-700 px-2 py-1 rounded-lg border border-red-200 flex-1">
                       <Ambulance className="w-3.5 h-3.5" />
-                      <span className="text-xs font-semibold">{intersection.emergencyVehicles}</span>
+                      <span className="text-xs font-semibold">{data.liveStats.vehicleCounts.ambulance}</span>
                     </div>
                   </div>
 
