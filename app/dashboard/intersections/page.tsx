@@ -211,6 +211,7 @@ export default function Intersections() {
                     </form>
                   </DialogContent>
                 </Dialog>
+                
 
                 <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
                   <Zap className="w-4 h-4 text-purple-600" />
