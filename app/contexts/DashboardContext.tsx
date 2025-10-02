@@ -10,11 +10,10 @@ interface Intersection {
   signalMode: 'AI Adaptive' | 'Manual'
   trafficDensity: number
   aiCameras: { active: number; total: number }
-  cameras: string[]
   rfidStatus: 'online' | 'offline'
-  vehicles: number  // cars + trucks + buses
-  bikes: number
-  ambulances: number
+  vehicleCount: number
+  twoWheelerCount: number
+  emergencyVehicles: number
   status: 'active' | 'inactive' | 'maintenance'
 }
 
@@ -34,7 +33,7 @@ interface Camera {
     trucks: number
     buses: number
     bikes: number
-    ambulances: number
+    ambulance: number
   }
   lastActive: string
   signalQuality: 'excellent' | 'good' | 'poor'
@@ -46,16 +45,10 @@ interface Sensor {
   intersection: string
   status: 'online' | 'offline'
   signalStrength: number
-//   lastEmergency: string
-  emergencyVehiclesDetected: number //This will be ambulanceLogs.length
+  lastEmergency: string
+  emergencyVehiclesDetected: number
   responseTime: string
-  ambulanceLogs: Array<{
-    id: string
-    timestamp: string
-    vehicleId: string
-    direction: string}>
 }
-
 
 interface LiveStats {
   vehicleCounts: {
@@ -121,7 +114,7 @@ export function DashboardProvider({ children }: DashboardProviderProps) {
     loadInitialData()
     
     // Live data refresh every 5 seconds
-    const liveInterval = setInterval(refreshLiveData, 5000)
+    const liveInterval = setInterval(refreshLiveData, 800)
     
     return () => clearInterval(liveInterval)
   }, [])
@@ -132,702 +125,141 @@ export function DashboardProvider({ children }: DashboardProviderProps) {
       const trafficData: DashboardData = {
         intersections: [
           {
-              id: "INT-CP-01",
-              name: "CP Central",
-              location: "Central Delhi Hub",
-              signalMode: "AI Adaptive",
-              cameras: ["CAM-CP-01", "CAM-CP-02", "CAM-CP-03", "CAM-CP-04"],
-              aiCameras: { active: 4, total: 4 },
-              rfidStatus: "online",
-              vehicles: 142,
-              bikes: 89,
-              ambulances: 2,
-              status: "active",
-              trafficDensity: 85
+            id: "INT-CP-01",
+            name: "CP Central",
+            location: "Central Delhi Hub",
+            signalMode: "AI Adaptive",
+            trafficDensity: 85,
+            aiCameras: { active: 4, total: 4 },
+            rfidStatus: "online",
+            vehicleCount: 142,
+            twoWheelerCount: 89,
+            emergencyVehicles: 2,
+            status: "active"
           },
           {
-            id: "INT-CP-21",
-              name: "Rajiv Chowk",
-              location: "Central Delhi Hub",
-              signalMode: "AI Adaptive",
-              cameras: ["CAM-CP-11", "CAM-CP-12", "CAM-CP-13", "CAM-CP-14"],
-              aiCameras: { active: 4, total: 4 },
-              rfidStatus: "online",
-              vehicles: 142,
-              bikes: 29,
-              ambulances: 1,
-              status: "active",
-              trafficDensity: 45
+            id: "INT-CP-02",
+            name: "CP Central",
+            location: "Central Delhi Hub",
+            signalMode: "AI Adaptive",
+            trafficDensity: 85,
+            aiCameras: { active: 4, total: 4 },
+            rfidStatus: "online",
+            vehicleCount: 142,
+            twoWheelerCount: 89,
+            emergencyVehicles: 2,
+            status: "active"
           },{
-            id: "INT-CP-21",
-              name: "Punjabi Bagh",
-              location: "Central Delhi Hub",
-              signalMode: "AI Adaptive",
-              cameras: ["CAM-CP-21", "CAM-CP-22", "CAM-CP-23", "CAM-CP-24"],
-              aiCameras: { active: 4, total: 4 },
-              rfidStatus: "online",
-              vehicles: 142,
-              bikes: 29,
-              ambulances: 1,
-              status: "active",
-              trafficDensity: 45
+            id: "INT-CP-03",
+            name: "CP Central",
+            location: "Central Delhi Hub",
+            signalMode: "AI Adaptive",
+            trafficDensity: 85,
+            aiCameras: { active: 4, total: 4 },
+            rfidStatus: "online",
+            vehicleCount: 142,
+            twoWheelerCount: 89,
+            emergencyVehicles: 2,
+            status: "active"
           },{
-            id: "INT-CP-21",
-              name: "Kashmere Gate",
-              location: "Central Delhi Hub",
-              signalMode: "AI Adaptive",
-              cameras: ["CAM-CP-31", "CAM-CP-32", "CAM-CP-33", "CAM-CP-34"],
-              aiCameras: { active: 4, total: 4 },
-              rfidStatus: "online",
-              vehicles: 142,
-              bikes: 29,
-              ambulances: 1,
-              status: "active",
-              trafficDensity: 45
+            id: "INT-CP-04",
+            name: "CP Central",
+            location: "Central Delhi Hub",
+            signalMode: "AI Adaptive",
+            trafficDensity: 85,
+            aiCameras: { active: 4, total: 4 },
+            rfidStatus: "online",
+            vehicleCount: 142,
+            twoWheelerCount: 89,
+            emergencyVehicles: 2,
+            status: "active"
           },
           {
-            id: "INT-CP-21",
-              name: "Model Town",
-              location: "Central Delhi Hub",
-              signalMode: "AI Adaptive",
-              cameras: ["CAM-CP-41", "CAM-CP-42", "CAM-CP-43", "CAM-CP-44"],
-              aiCameras: { active: 4, total: 4 },
-              rfidStatus: "online",
-              vehicles: 142,
-              bikes: 29,
-              ambulances: 1,
-              status: "active",
-              trafficDensity: 45
+            id: "INT-AIIMS-05",
+            name: "AIIMS DELHI Intersection", 
+            location: "Hospital Emergency Zone",
+            signalMode: "Manual",
+            trafficDensity: 92,
+            aiCameras: { active: 3, total: 3 },
+            rfidStatus: "online",
+            vehicleCount: 89,
+            twoWheelerCount: 67,
+            emergencyVehicles: 1,
+            status: "active"
           },
           {
-            id: "INT-CP-21",
-              name: "Shalimar Bagh",
-              location: "Central Delhi Hub",
-              signalMode: "AI Adaptive",
-              cameras: ["CAM-CP-51", "CAM-CP-52", "CAM-CP-53", "CAM-CP-54"],
-              aiCameras: { active: 4, total: 4 },
-              rfidStatus: "online",
-              vehicles: 142,
-              bikes: 29,
-              ambulances: 1,
-              status: "active",
-              trafficDensity: 45
+            id: "INT-RG-06",
+            name: "Rajouri Garden",
+            location: "West Delhi Commercial",
+            signalMode: "Manual",
+            trafficDensity: 67,
+            aiCameras: { active: 2, total: 2 },
+            rfidStatus: "online",
+            vehicleCount: 76,
+            twoWheelerCount: 45,
+            emergencyVehicles: 0,
+            status: "active"
           },
           {
-            id: "INT-CP-21",
-              name: "Chandni Chowk",
-              location: "Central Delhi Hub",
-              signalMode: "AI Adaptive",
-              cameras: ["CAM-CP-61", "CAM-CP-62", "CAM-CP-63", "CAM-CP-64"],
-              aiCameras: { active: 4, total: 4 },
-              rfidStatus: "online",
-              vehicles: 142,
-              bikes: 29,
-              ambulances: 1,
-              status: "active",
-              trafficDensity: 45
+            id: "INT-CC-07",
+            name: "Chandni Chowk",
+            location: "Old Delhi Heritage Area",
+            signalMode: "AI Adaptive",
+            trafficDensity: 78,
+            aiCameras: { active: 2, total: 3 },
+            rfidStatus: "offline",
+            vehicleCount: 98,
+            twoWheelerCount: 156,
+            emergencyVehicles: 0,
+            status: "active"
           }
         ],
         cameras: [
           {
-            id: "CAM-CP-01",
-            name: "CP Central North Lane",
-            intersection: "CP Central",
-            location: "Central Delhi Hub",
-            direction: "North",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 96.2,
-            currentDetections: { 
-            cars: 25, 
-            trucks: 5, 
-            buses: 2, 
-            bikes: 20, 
-            ambulances: 1 
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "excellent"
-          },
-          {
-            id: "CAM-CP-02",
-            name: "CP Central South Lane",
-            intersection: "CP Central",
-            location: "Central Delhi Hub",
-            direction: "South",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 96.2,
-            currentDetections: { 
-            cars: 25, 
-            trucks: 5, 
-            buses: 2, 
-            bikes: 20, 
-            ambulances: 1 
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "excellent"
-          },
-
-          {
-            id: "CAM-CP-03",
-            name: "CP Central East Lane",
-            intersection: "CP Central",
-            location: "Central Delhi Hub",
-            direction: "East",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 96.2,
-            currentDetections: { 
-            cars: 25, 
-            trucks: 5, 
-            buses: 2, 
-            bikes: 20, 
-            ambulances: 1 
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "excellent"
-          },
-          {
-            id: "CAM-CP-04",
-            name: "CP Central West Lane",
-            intersection: "CP Central",
-            location: "Central Delhi Hub",
-            direction: "East",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 96.2,
-            currentDetections: { 
-            cars: 25, 
-            trucks: 5, 
-            buses: 2, 
-            bikes: 20, 
-            ambulances: 1 
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "excellent"
-          },
-          {
-            id: "CAM-CP-11",
-            name: "Rajiv Chowk North Lane",
-            intersection: "Rajiv Chowk",
-            location: "Central Delhi Hub",
-            direction: "North",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 96.0,
-            currentDetections: {
-            cars: 20,
-            trucks: 4,
-            buses: 3,
-            bikes: 10,
-            ambulances: 0,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "excellent",
-        },
-        {
-            id: "CAM-CP-12",
-            name: "Rajiv Chowk South Lane",
-            intersection: "Rajiv Chowk",
-            location: "Central Delhi Hub",
-            direction: "South",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 95.8,
-            currentDetections: {
-            cars: 19,
-            trucks: 5,
-            buses: 2,
-            bikes: 11,
-            ambulances: 1,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "good",
-        },
-        {
-            id: "CAM-CP-13",
-            name: "Rajiv Chowk East Lane",
-            intersection: "Rajiv Chowk",
-            location: "Central Delhi Hub",
-            direction: "East",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 96.5,
-            currentDetections: {
-            cars: 21,
-            trucks: 3,
-            buses: 2,
-            bikes: 9,
-            ambulances: 0,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "excellent",
-        },
-        {
-            id: "CAM-CP-14",
-            name: "Rajiv Chowk West Lane",
-            intersection: "Rajiv Chowk",
-            location: "Central Delhi Hub",
-            direction: "West",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 95.9,
-            currentDetections: {
-            cars: 22,
-            trucks: 4,
-            buses: 3,
-            bikes: 10,
-            ambulances: 0,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "good",
-        },
-
-        // Punjabi Bagh cameras
-        {
             id: "CAM-CP-21",
-            name: "Punjabi Bagh North Lane",
-            intersection: "Punjabi Bagh",
-            location: "Central Delhi Hub",
-            direction: "North",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 96.1,
-            currentDetections: {
-            cars: 18,
-            trucks: 6,
-            buses: 1,
-            bikes: 12,
-            ambulances: 0,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "excellent",
-        },
-        {
-            id: "CAM-CP-22",
-            name: "Punjabi Bagh South Lane",
-            intersection: "Punjabi Bagh",
+            name: "Connaught Place North",
+            intersection: "Connaught Place Central",
             location: "Central Delhi Hub",
             direction: "South",
             aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 95.7,
-            currentDetections: {
-            cars: 19,
-            trucks: 5,
-            buses: 2,
-            bikes: 11,
-            ambulances: 1,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "good",
-        },
-        {
-            id: "CAM-CP-23",
-            name: "Punjabi Bagh East Lane",
-            intersection: "Punjabi Bagh",
-            location: "Central Delhi Hub",
-            direction: "East",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 96.3,
-            currentDetections: {
-            cars: 20,
-            trucks: 4,
-            buses: 2,
-            bikes: 10,
-            ambulances: 0,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "excellent",
-        },
-        {
-            id: "CAM-CP-24",
-            name: "Punjabi Bagh West Lane",
-            intersection: "Punjabi Bagh",
-            location: "Central Delhi Hub",
-            direction: "West",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 95.8,
-            currentDetections: {
-            cars: 19,
-            trucks: 5,
-            buses: 3,
-            bikes: 9,
-            ambulances: 0,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "good",
-        },
-
-        // Kashmere Gate cameras
-        {
-            id: "CAM-CP-31",
-            name: "Kashmere Gate North Lane",
-            intersection: "Kashmere Gate",
-            location: "Central Delhi Hub",
-            direction: "North",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 96.0,
-            currentDetections: {
-            cars: 23,
-            trucks: 5,
-            buses: 1,
-            bikes: 13,
-            ambulances: 0,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "excellent",
-        },
-        {
-            id: "CAM-CP-32",
-            name: "Kashmere Gate South Lane",
-            intersection: "Kashmere Gate",
-            location: "Central Delhi Hub",
-            direction: "South",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 95.5,
-            currentDetections: {
-            cars: 21,
-            trucks: 7,
-            buses: 2,
-            bikes: 10,
-            ambulances: 1,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "good",
-        },
-        {
-            id: "CAM-CP-33",
-            name: "Kashmere Gate East Lane",
-            intersection: "Kashmere Gate",
-            location: "Central Delhi Hub",
-            direction: "East",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 96.4,
-            currentDetections: {
-            cars: 22,
-            trucks: 4,
-            buses: 3,
-            bikes: 12,
-            ambulances: 0,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "excellent",
-        },
-        {
-            id: "CAM-CP-34",
-            name: "Kashmere Gate West Lane",
-            intersection: "Kashmere Gate",
-            location: "Central Delhi Hub",
-            direction: "West",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 95.7,
-            currentDetections: {
-            cars: 23,
-            trucks: 5,
-            buses: 2,
-            bikes: 11,
-            ambulances: 0,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "good",
-        },
-
-        // Model Town cameras
-        {
-            id: "CAM-CP-41",
-            name: "Model Town North Lane",
-            intersection: "Model Town",
-            location: "Central Delhi Hub",
-            direction: "North",
-            aiDetection: "true",
-            type: "CCTV",
+            type:"CCTV",
             status: "online",
             streamUrl: "",
             detectionAccuracy: 96.2,
-            currentDetections: {
-            cars: 20,
-            trucks: 6,
-            buses: 3,
-            bikes: 14,
-            ambulances: 1,
-            },
+            currentDetections: { cars: 45, trucks: 8, buses: 3, bikes: 67, ambulance: 43 },
             lastActive: new Date().toISOString(),
-            signalQuality: "excellent",
-        },
-        {
-            id: "CAM-CP-42",
-            name: "Model Town South Lane",
-            intersection: "Model Town",
-            location: "Central Delhi Hub",
+            signalQuality: "excellent"
+          },
+          {
+            id: "CAM-AIIMS-52",
+            name: "AIIMS Emergency Lane",
+            intersection: "AIIMS Intersection",
+            location: "Hospital Emergency Zone", 
+            aiDetection: "true",
+            status: "online",
             direction: "South",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
+            type:"CCTV",
+            detectionAccuracy: 94.8,
             streamUrl: "",
-            detectionAccuracy: 95.8,
-            currentDetections: {
-            cars: 19,
-            trucks: 5,
-            buses: 2,
-            bikes: 12,
-            ambulances: 0,
-            },
+            currentDetections: { cars: 32, trucks: 5, buses: 8, bikes: 43, ambulance: 43  },
             lastActive: new Date().toISOString(),
-            signalQuality: "good",
-        },
-        {
-            id: "CAM-CP-43",
-            name: "Model Town East Lane",
-            intersection: "Model Town",
-            location: "Central Delhi Hub",
+            signalQuality: "good"
+          },
+          {
+            id: "CAM-CC-63",
+            name: "Chandni Chowk Main",
+            intersection: "Chandni Chowk",
+            location: "Old Delhi Heritage Area",
+            aiDetection: "true",
+            status: "offline",
+            type:"CCTV",
             direction: "East",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
             streamUrl: "",
-            detectionAccuracy: 96.5,
-            currentDetections: {
-            cars: 21,
-            trucks: 4,
-            buses: 3,
-            bikes: 11,
-            ambulances: 0,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "excellent",
-        },
-        {
-            id: "CAM-CP-44",
-            name: "Model Town West Lane",
-            intersection: "Model Town",
-            location: "Central Delhi Hub",
-            direction: "West",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 95.9,
-            currentDetections: {
-            cars: 22,
-            trucks: 5,
-            buses: 2,
-            bikes: 12,
-            ambulances: 0,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "good",
-        },
-
-        // Shalimar Bagh cameras
-        {
-            id: "CAM-CP-51",
-            name: "Shalimar Bagh North Lane",
-            intersection: "Shalimar Bagh",
-            location: "Central Delhi Hub",
-            direction: "North",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 96.1,
-            currentDetections: {
-            cars: 21,
-            trucks: 5,
-            buses: 2,
-            bikes: 14,
-            ambulances: 1,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "excellent",
-        },
-        {
-            id: "CAM-CP-52",
-            name: "Shalimar Bagh South Lane",
-            intersection: "Shalimar Bagh",
-            location: "Central Delhi Hub",
-            direction: "South",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 95.7,
-            currentDetections: {
-            cars: 20,
-            trucks: 6,
-            buses: 3,
-            bikes: 13,
-            ambulances: 0,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "good",
-        },
-        {
-            id: "CAM-CP-53",
-            name: "Shalimar Bagh East Lane",
-            intersection: "Shalimar Bagh",
-            location: "Central Delhi Hub",
-            direction: "East",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 96.3,
-            currentDetections: {
-            cars: 22,
-            trucks: 4,
-            buses: 2,
-            bikes: 11,
-            ambulances: 0,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "excellent",
-        },
-        {
-            id: "CAM-CP-54",
-            name: "Shalimar Bagh West Lane",
-            intersection: "Shalimar Bagh",
-            location: "Central Delhi Hub",
-            direction: "West",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 95.8,
-            currentDetections: {
-            cars: 20,
-            trucks: 5,
-            buses: 3,
-            bikes: 12,
-            ambulances: 0,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "good",
-        },
-
-        // Chandni Chowk cameras
-        {
-            id: "CAM-CP-61",
-            name: "Chandni Chowk North Lane",
-            intersection: "Chandni Chowk",
-            location: "Central Delhi Hub",
-            direction: "North",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 96.0,
-            currentDetections: {
-            cars: 23,
-            trucks: 5,
-            buses: 1,
-            bikes: 13,
-            ambulances: 1,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "excellent",
-        },
-        {
-            id: "CAM-CP-62",
-            name: "Chandni Chowk South Lane",
-            intersection: "Chandni Chowk",
-            location: "Central Delhi Hub",
-            direction: "South",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 95.5,
-            currentDetections: {
-            cars: 21,
-            trucks: 7,
-            buses: 2,
-            bikes: 10,
-            ambulances: 0,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "good",
-        },
-        {
-            id: "CAM-CP-63",
-            name: "Chandni Chowk East Lane",
-            intersection: "Chandni Chowk",
-            location: "Central Delhi Hub",
-            direction: "East",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 96.4,
-            currentDetections: {
-            cars: 22,
-            trucks: 4,
-            buses: 3,
-            bikes: 12,
-            ambulances: 0,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "excellent",
-        },
-        {
-            id: "CAM-CP-64",
-            name: "Chandni Chowk West Lane",
-            intersection: "Chandni Chowk",
-            location: "Central Delhi Hub",
-            direction: "West",
-            aiDetection: "true",
-            type: "CCTV",
-            status: "online",
-            streamUrl: "",
-            detectionAccuracy: 95.7,
-            currentDetections: {
-            cars: 23,
-            trucks: 5,
-            buses: 2,
-            bikes: 11,
-            ambulances: 0,
-            },
-            lastActive: new Date().toISOString(),
-            signalQuality: "good",
-        },
+            detectionAccuracy: 90,
+            currentDetections: { cars: 50, trucks: 780, buses: 0, bikes: 0, ambulance: 43  },
+            lastActive: "2025-10-01T20:30:00Z",
+            signalQuality: "poor"
+          }
         ],
         sensors: [
           {
@@ -836,61 +268,30 @@ export function DashboardProvider({ children }: DashboardProviderProps) {
             intersection: "Connaught Place Central",
             status: "online",
             signalStrength: 85,
-            ambulanceLogs: [
-            {
-                id: "LOG-001",
-                timestamp: "2025-10-02T08:45:23Z",
-                vehicleId: "AMB-DL-1234",
-                direction: "North"
-            },
-            {
-                id: "LOG-002",
-                timestamp: "2025-10-02T09:12:45Z",
-                vehicleId: "AMB-DL-5678",
-                direction: "South"
-            },
-            {
-                id: "LOG-003",
-                timestamp: "2025-10-02T09:45:10Z",
-                vehicleId: "AMB-DL-9012",
-                direction: "East"
-            }
-            ],
-            // lastEmergency: "2 hours ago",
+            lastEmergency: "2 hours ago",
             emergencyVehiclesDetected: 12,
             responseTime: "1.2s"
           },
           {
-            id: "RFID-CP-231",
-            name: "CP Emergency Sensor",
-            intersection: "CP Central",
+            id: "RFID-AIIMS-562",
+            name: "AIIMS Emergency Sensor", 
+            intersection: "AIIMS Intersection",
             status: "online",
-            signalStrength: 85,
-            responseTime: "1.2s",
-            
-            // ✅ ADD: Ambulance logs array
-            ambulanceLogs: [
-            {
-                id: "LOG-001",
-                timestamp: "2025-10-02T08:45:23Z",
-                vehicleId: "AMB-DL-1234",
-                direction: "North"
-            },
-            {
-                id: "LOG-002",
-                timestamp: "2025-10-02T09:12:45Z",
-                vehicleId: "AMB-DL-5678",
-                direction: "South"
-            },
-            {
-                id: "LOG-003",
-                timestamp: "2025-10-02T09:45:10Z",
-                vehicleId: "AMB-DL-9012",
-                direction: "East"
-            }
-            ],
-            emergencyVehiclesDetected: 12,
+            signalStrength: 91,
+            lastEmergency: "45 minutes ago",
+            emergencyVehiclesDetected: 8,
+            responseTime: "0.9s"
           },
+          {
+            id: "RFID-RG-03",
+            name: "Rajouri Garden Sensor",
+            intersection: "Rajouri Garden",
+            status: "online",
+            signalStrength: 78  ,
+            lastEmergency: "6 hours ago",
+            emergencyVehiclesDetected: 3,
+            responseTime: "1.5s"
+          }
         ],
         liveStats: {
           vehicleCounts: { cars: 147, trucks: 89, buses: 156, bikes: 432, ambulance : 4 },
@@ -935,8 +336,8 @@ export function DashboardProvider({ children }: DashboardProviderProps) {
         cars: Math.floor(1200 + Math.random() * 97),
         trucks: Math.floor(80 + Math.random() * 14),
         buses: Math.floor(150 + Math.random() * 20),
-        bikes: Math.floor(400 + Math.random() * 45),
-        ambulance: Math.floor(40 + Math.random() * 18)
+        bikes: Math.floor(400 + Math.random() * 76),
+        ambulance: Math.floor(40 + Math.random() * 2)
       },
       systemStatus: "optimal",
       activeEmergencies: Math.floor(Math.random() * 3),

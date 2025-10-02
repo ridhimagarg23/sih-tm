@@ -14,7 +14,7 @@ export function LiveIndicator({ isUpdating, connectionStatus, lastUpdated }: Liv
   useEffect(() => {
     if (isUpdating) {
       setPulse(true)
-      const timer = setTimeout(() => setPulse(false), 1000)
+      const timer = setTimeout(() => setPulse(false), 200)
       return () => clearTimeout(timer)
     }
   }, [isUpdating])

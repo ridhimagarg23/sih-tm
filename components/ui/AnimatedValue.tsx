@@ -25,7 +25,7 @@ export function AnimatedValue({
       setIsChanging(true)
       setTrend(value > previousValue ? 'up' : value < previousValue ? 'down' : 'same')
       
-      const timer = setTimeout(() => setIsChanging(false), 2000)
+      const timer = setTimeout(() => setIsChanging(false), 200)
       return () => clearTimeout(timer)
     }
   }, [value, previousValue])

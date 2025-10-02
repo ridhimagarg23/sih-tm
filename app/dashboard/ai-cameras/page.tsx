@@ -635,11 +635,11 @@ const AIcamerasPage = () => {
                       <div className="flex items-center justify-center gap-1.5 flex-wrap">
                         <div className="flex items-center gap-1 bg-blue-50 text-blue-700 text-xs font-medium px-2 py-1 rounded-md border border-blue-200">
                           <Car className="w-3 h-3" />
-                          <span>{lane.cameras[0].vehicleCount}</span>
+                          <span>{data.liveStats.vehicleCounts.cars}</span>
                         </div>
                         <div className="flex items-center gap-1 bg-red-50 text-red-700 text-xs font-medium px-2 py-1 rounded-md border border-red-200">
                           <Ambulance className="w-3 h-3" />
-                          <span>{lane.cameras[0].ambulanceCount}</span>
+                          <span>{data.liveStats.vehicleCounts.ambulance}</span>
                         </div>
                         <div
                           className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-md border ${
@@ -759,11 +759,11 @@ const AIcamerasPage = () => {
                       <div className="flex items-center justify-center gap-1.5 flex-wrap">
                         <div className="flex items-center gap-1 bg-blue-50 text-blue-700 text-xs font-medium px-2 py-1 rounded-md border border-blue-200">
                           <Car className="w-3 h-3" />
-                          <span>{lane.cameras[1].vehicleCount}</span>
+                          <span>{data.liveStats.vehicleCounts.cars}</span>
                         </div>
                         <div className="flex items-center gap-1 bg-red-50 text-red-700 text-xs font-medium px-2 py-1 rounded-md border border-red-200">
                           <Ambulance className="w-3 h-3" />
-                          <span>{lane.cameras[1].ambulanceCount}</span>
+                          <span>{data.liveStats.vehicleCounts.ambulance}</span>
                         </div>
                         <div
                           className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-md border ${
